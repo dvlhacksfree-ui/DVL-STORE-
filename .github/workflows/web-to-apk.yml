@@ -21,6 +21,16 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
+      - name: Fix root entry files if src folder is missing
+        run: |
+          if [ ! -f "src/main.tsx" ] && [ -f "main.tsx" ]; then
+            mkdir -p src
+            mv main.tsx src/main.tsx
+            [ -f "App.tsx" ] && mv App.tsx src/App.tsx
+            [ -f "index.css" ] && mv index.css src/index.css
+            sed -i 's|"/main\.tsx"|"/src/main.tsx"|g; s|"\./main\.tsx"|"/src/main.tsx"|g' index.html
+          fi
+
       - name: Build web app (dist)
         run: npm run build
 
