@@ -1,0 +1,6 @@
+{
+  "name": "Devil Store",
+  "description": "Devil Store — #1 Trusted Android & iOS Panel Store with instant key delivery, verified payment proofs, and live gameplay previews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
