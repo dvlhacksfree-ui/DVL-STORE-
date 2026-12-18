@@ -16,12 +16,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-        
+          node-version: "22"
 
-            - name: Install dependencies
+      - name: Install dependencies
         run: npm install --legacy-peer-deps
-        
 
       - name: Build web app (dist)
         run: npm run build
@@ -34,7 +32,7 @@ jobs:
 
       - name: Initialize & Sync Capacitor Android
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
           if [ ! -d "android" ]; then
             npx cap init "DVL Store" "com.dvl.store" --web-dir=dist
             npx cap add android
