@@ -21,14 +21,46 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Fix root entry files if src folder is missing
+      - name: Normalize flat AI Studio repo layout into src
         run: |
-          if [ ! -f "src/main.tsx" ] && [ -f "main.tsx" ]; then
-            mkdir -p src
-            mv main.tsx src/main.tsx
-            [ -f "App.tsx" ] && mv App.tsx src/App.tsx
-            [ -f "index.css" ] && mv index.css src/index.css
-            sed -i 's|"/main\.tsx"|"/src/main.tsx"|g; s|"\./main\.tsx"|"/src/main.tsx"|g' index.html
+          if [ -f "src/App.tsx" ] && [ ! -f "App.tsx" ]; then
+            mv src/App.tsx App.tsx
+          fi
+          if [ -f "src/main.tsx" ] && [ ! -f "main.tsx" ]; then
+            mv src/main.tsx main.tsx
+          fi
+          if [ -f "src/index.css" ] && [ ! -f "index.css" ]; then
+            mv src/index.css index.css
+          fi
+
+          mkdir -p src/components
+          for f in Header.tsx HomeView.tsx GameplayView.tsx PanelPlansView.tsx PaymentModal.tsx ProofsView.tsx SupportSection.tsx VoiceGuidePlayer.tsx; do
+            if [ -f "$f" ]; then
+              mv "$f" "src/components/$f"
+            fi
+          done
+
+          if [ -f "storeData.ts" ]; then
+            mv storeData.ts src/storeData.ts
+          fi
+
+          if [ -f "App.tsx" ]; then
+            sed -i 's|\./components/|./src/components/|g; s|\./storeData|./src/storeData|g' App.tsx
+          fi
+
+          if [ -f "index.html" ]; then
+            sed -i 's|/src/main\.tsx|/main.tsx|g; s|\./src/main\.tsx|./main.tsx|g' index.html
+          fi
+
+          if [ -f "vite.config.ts" ]; then
+            node -e '
+              const fs = require("fs");
+              let cfg = fs.readFileSync("vite.config.ts", "utf8");
+              if (!cfg.includes("root:")) {
+                cfg = cfg.replace(/defineConfig\(\s*\{/, "defineConfig({\n  base: \"./\",");
+                fs.writeFileSync("vite.config.ts", cfg);
+              }
+            '
           fi
 
       - name: Build web app (dist)
